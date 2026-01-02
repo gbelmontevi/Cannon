@@ -1,0 +1,67 @@
+{
+  "configVersion": 1,
+  "game": {
+    "name": "Shoot to Earn",
+    "tickMs": 1000,
+    "maxCannonLevel": 6,
+    "luckMode": "inverse",
+    "showDiags": false
+  },
+  "grid": {
+    "rows": 5,
+    "cols": 6,
+    "cellWidth": 100,
+    "cellHeight": 80,
+    "offsetX": 100,
+    "offsetY": 150
+  },
+  "multiplier": {
+    "baseCost": 100,
+    "costExponent": 100
+  },
+  "animations": {
+    "recoil": {
+      "distance": 6,
+      "duration": 60
+    },
+    "floatingText": {
+      "duration": 700,
+      "yOffset": 30
+    },
+    "merge": {
+      "duration": 250,
+      "scaleInDuration": 220
+    }
+  },
+  "ui": {
+    "buyButton": { "x": 650, "y": 50, "width": 160, "height": 40 },
+    "resetButton": { "x": 650, "y": 100, "width": 160, "height": 40 },
+    "multiplierButton": { "x": 650, "y": 150, "width": 160, "height": 40 }
+  },
+  "cannon": {
+    "baseCost": 50,
+    "costMultiplier": 1.3,
+    "levels": {
+      "1": { "luck": 1, "fireRate": 1.0, "tint": 16777215 },
+      "2": { "luck": 5, "fireRate": 0.9, "tint": 6750054 },
+      "3": { "luck": 25, "fireRate": 0.8, "tint": 6750207 },
+      "4": { "luck": 100, "fireRate": 0.7, "tint": 16776806 },
+      "5": { "luck": 400, "fireRate": 0.6, "tint": 16737535 },
+      "6": { "luck": 1000, "fireRate": 0.5, "tint": 16737894 }
+    }
+  },
+  "moneyTable": [
+    { "name": "Green", "value": 1, "chance": 66.66667, "color": "green" },
+    { "name": "Pink", "value": 5, "chance": 20, "color": "pink" },
+    { "name": "Purple", "value": 10, "chance": 8, "color": "purple" },
+    { "name": "Cyan", "value": 30, "chance": 4.333, "color": "cyan" },
+    { "name": "Yellow", "value": 60, "chance": 0.5, "color": "yellow" },
+    { "name": "Red", "value": 100, "chance": 0.35, "color": "red" },
+    { "name": "Grey", "value": 250, "chance": 0.1, "color": "grey" },
+    { "name": "Orange", "value": 400, "chance": 0.025, "color": "orange" },
+    { "name": "Aquamarine", "value": 1000, "chance": 0.01, "color": "aqua" },
+    { "name": "Black", "value": 2000, "chance": 0.005, "color": "black" },
+    { "name": "Gold", "value": 10000, "chance": 0.00333, "color": "gold" },
+    { "name": "Brown", "value": 50000, "chance": 0.00167, "color": "brown" }
+  ]
+}
