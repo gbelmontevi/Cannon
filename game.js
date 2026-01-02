@@ -528,6 +528,20 @@ class GameScene extends Phaser.Scene {
         cash.fillStyle(phaserColor, 1);
         cash.fillRoundedRect(x + 30, y - 7, 20, 14, 3);
 
+        // Create mask to clip floating text to grid area
+        const gridMask = this.make.graphics({ add: false });
+        gridMask.fillStyle(0xffffff, 1);
+        gridMask.fillRect(
+            this.gridOffsetX,
+            this.gridOffsetY,
+            this.gridCols * this.gridCellWidth,
+            this.gridRows * this.gridCellHeight
+        );
+        
+        const mask = gridMask.createGeometryMask();
+        t.setMask(mask);
+        cash.setMask(mask);
+
         // Animate both
         this.tweens.add({
             targets: [t, cash],
@@ -535,6 +549,7 @@ class GameScene extends Phaser.Scene {
             alpha: 0,
             duration: this.configData.animations.floatingText.duration,
             onComplete: () => {
+                gridMask.destroy();
                 t.destroy();
                 cash.destroy();
             }
