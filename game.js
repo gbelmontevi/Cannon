@@ -149,6 +149,36 @@ class GameScene extends Phaser.Scene {
         if (this.configData.game.showDiags) {
             this.diagnostics.enable();
         }
+
+        // Track tab visibility for earning while tabbed out
+        this.tabHiddenTime = 0;
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                // Tab hidden - record the time
+                this.tabHiddenTime = Date.now();
+            } else {
+                // Tab shown - calculate earnings during hidden period
+                if (this.tabHiddenTime > 0) {
+                    const hiddenMs = Date.now() - this.tabHiddenTime;
+                    const hiddenTicks = Math.floor(hiddenMs / this.tickMs);
+                    let tabEarnings = 0;
+
+                    if (this.cannons && hiddenTicks > 0) {
+                        for (const c of this.cannons) {
+                            tabEarnings += hiddenTicks * this.getExpectedMoneyPerTick(c.level) * this.getIncomeMultiplier();
+                        }
+                    }
+
+                    if (tabEarnings > 0) {
+                        this.money += tabEarnings;
+                        this.updateMoney();
+                        console.log(`Tab earnings: +$${Math.floor(tabEarnings)}`);
+                    }
+
+                    this.tabHiddenTime = 0;
+                }
+            }
+        });
     }
 
 
