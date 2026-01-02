@@ -492,7 +492,7 @@ class GameScene extends Phaser.Scene {
     }
 
     updateBuyButtonText() {
-        this.buyButtonText.setText(`Buy Cannon ($${this.formatNumber(this.nextCannonCost)})`);
+        this.buyDetailsText.setText(`$${this.formatNumber(this.nextCannonCost)}`);
     }
 
     formatNumber(num) {
@@ -562,31 +562,35 @@ class GameScene extends Phaser.Scene {
         const y = cfg.y;
         const bg = this.add.rectangle(x, y, cfg.width, cfg.height, 0x4444cc)
             .setInteractive({ useHandCursor: true });
-        this.buyButtonText = this.add.text(x, y, '', { fontSize: '12px', color: '#fff' })
+        
+        // Cost inside button
+        this.buyDetailsText = this.add.text(x, y - 8, '', { fontSize: '11px', color: '#fff', fontStyle: 'bold' })
             .setOrigin(0.5);
+        
+        // Static button label
+        this.add.text(x, y + 8, 'BUY', { fontSize: '11px', color: '#fff' })
+            .setOrigin(0.5);
+        
+        // Details above button
+        this.buyTitleText = this.add.text(x, y - 55, 'Level 1 Cannon', { fontSize: '11px', color: '#aaa' })
+            .setOrigin(0.5);
+
+        this.updateBuyButtonText();
 
         bg.on('pointerdown', () => {
             if (this.money < this.nextCannonCost) return;
 
             const slot = this.findNextFreeSlot();
             if (!slot) {
-                // Optional: alert the user
                 console.log("No free grid slots available!");
                 return;
             }
 
-            // Deduct money
             this.money -= this.nextCannonCost;
             this.updateMoney();
-
-            // Add the cannon to the free slot
             this.addCannonToSlot(1, slot);
-
-            // Increase next cannon cost
             this.nextCannonCost = Math.ceil(this.nextCannonCost * this.cannonCostGrowth);
             this.updateBuyButtonText();
-
-            // Save game
             this.saveGame();
         });
     }
@@ -719,7 +723,17 @@ class GameScene extends Phaser.Scene {
         const y = cfg.y;
         const bg = this.add.rectangle(x, y, cfg.width, cfg.height, 0x448844)
             .setInteractive({ useHandCursor: true });
-        this.multiplierButtonText = this.add.text(x, y, '', { fontSize: '12px', color: '#fff' })
+        
+        // Cost inside button
+        this.multiplierDetailsText = this.add.text(x, y - 8, '', { fontSize: '11px', color: '#fff', fontStyle: 'bold' })
+            .setOrigin(0.5);
+        
+        // Static button label
+        this.add.text(x, y + 8, 'UPGRADE', { fontSize: '10px', color: '#fff' })
+            .setOrigin(0.5);
+        
+        // Details above button
+        this.multiplierTitleText = this.add.text(x, y - 55, '', { fontSize: '11px', color: '#aaa' })
             .setOrigin(0.5);
 
         this.updateMultiplierButtonText();
@@ -727,12 +741,10 @@ class GameScene extends Phaser.Scene {
         bg.on('pointerdown', () => {
             const cost = this.multiplierCostGrowth(this.multiplierLevel);
             if (this.money < cost) return;
-
             this.money -= cost;
             this.multiplierLevel++;
             this.updateMoney();
             this.updateMultiplierButtonText();
-
             this.saveGame();
         });
     }
@@ -744,8 +756,10 @@ class GameScene extends Phaser.Scene {
 
     // Updates the button text dynamically
     updateMultiplierButtonText() {
+        const bonus = (1 + this.multiplierLevel * 0.1).toFixed(1);
         const cost = this.multiplierCostGrowth(this.multiplierLevel);
-        this.multiplierButtonText.setText(`Income x${(1 + this.multiplierLevel * 0.1).toFixed(1)} ($${this.formatNumber(cost)})`);
+        this.multiplierDetailsText.setText(`$${this.formatNumber(cost)}`);
+        this.multiplierTitleText.setText(`Income: x${bonus}`);
     }
 
     // Returns the effective multiplier to apply on cannon earnings
@@ -764,7 +778,17 @@ class GameScene extends Phaser.Scene {
         const y = cfg.y;
         const bg = this.add.rectangle(x, y, cfg.width, cfg.height, 0x884488)
             .setInteractive({ useHandCursor: true });
-        this.fireSpeedButtonText = this.add.text(x, y, '', { fontSize: '12px', color: '#fff' })
+        
+        // Cost inside button
+        this.fireSpeedDetailsText = this.add.text(x, y - 8, '', { fontSize: '11px', color: '#fff', fontStyle: 'bold' })
+            .setOrigin(0.5);
+        
+        // Static button label
+        this.add.text(x, y + 8, 'UPGRADE', { fontSize: '10px', color: '#fff' })
+            .setOrigin(0.5);
+        
+        // Details above button
+        this.fireSpeedTitleText = this.add.text(x, y - 55, '', { fontSize: '11px', color: '#aaa' })
             .setOrigin(0.5);
 
         this.updateFireSpeedButtonText();
@@ -773,12 +797,10 @@ class GameScene extends Phaser.Scene {
             const cost = this.calculateFireSpeedCost(this.fireSpeedLevel);
             if (this.fireSpeedLevel >= this.configData.fireSpeed.maxLevel) return;
             if (this.money < cost) return;
-
             this.money -= cost;
             this.fireSpeedLevel++;
             this.updateMoney();
             this.updateFireSpeedButtonText();
-
             this.saveGame();
         });
     }
@@ -795,9 +817,11 @@ class GameScene extends Phaser.Scene {
         const bonus = (this.fireSpeedLevel * this.configData.fireSpeed.bonusPerLevel * 100).toFixed(1);
         
         if (this.fireSpeedLevel >= maxLevel) {
-            this.fireSpeedButtonText.setText(`Fire Speed MAX (+${bonus}%)`);
+            this.fireSpeedDetailsText.setText('MAX');
+            this.fireSpeedTitleText.setText(`Fire Rate: +${bonus}%`);
         } else {
-            this.fireSpeedButtonText.setText(`Fire Speed Lv${this.fireSpeedLevel} ($${this.formatNumber(cost)})`);
+            this.fireSpeedDetailsText.setText(`$${this.formatNumber(cost)}`);
+            this.fireSpeedTitleText.setText(`Fire Rate: +${bonus}%`);
         }
     }
 
