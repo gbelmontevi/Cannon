@@ -68,7 +68,7 @@ class GameScene extends Phaser.Scene {
         this.createBuyButton();
         this.updateBuyButtonText();
 
-        this.createResetButton();
+        // this.createResetButton(); // Hidden for now
 
         this.createMultiplierButton(); // NEW: income multiplier button
         this.updateMultiplierButtonText();
