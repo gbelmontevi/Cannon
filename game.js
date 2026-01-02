@@ -16,11 +16,12 @@ class GameScene extends Phaser.Scene {
     }
 
     preload() {
-        // Load config
-        this.load.json('config', 'config.json');
+        // Load config with cache-busting parameter
+        const timestamp = Date.now();
+        this.load.json('config', `config.json?v=${timestamp}`);
         
         // Load the cannon image
-        this.load.image('cannon_sprite', 'cannon-04.png');
+        this.load.image('cannon_sprite', `cannon-04.png?v=${timestamp}`);
     }
 
 
