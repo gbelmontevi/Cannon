@@ -19,6 +19,12 @@
     "baseCost": 100,
     "costExponent": 100
   },
+  "fireSpeed": {
+    "baseCost": 250,
+    "costMultiplier": 5,
+    "maxLevel": 60,
+    "bonusPerLevel": 0.01
+  },
   "animations": {
     "recoil": {
       "distance": 6,
@@ -34,9 +40,15 @@
     }
   },
   "ui": {
-    "buyButton": { "x": 650, "y": 50, "width": 160, "height": 40 },
-    "resetButton": { "x": 650, "y": 100, "width": 160, "height": 40 },
-    "multiplierButton": { "x": 650, "y": 150, "width": 160, "height": 40 }
+    "bottomButtons": {
+      "startX": 225,
+      "spacing": 170,
+      "y": 750,
+      "width": 160,
+      "height": 40
+    },
+    "buttonOrder": ["buyButton", "resetButton", "multiplierButton", "fireSpeedButton"],
+    "gearButton": { "x": 750, "y": 10, "size": 30 }
   },
   "cannon": {
     "baseCost": 50,

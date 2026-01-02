@@ -12,6 +12,7 @@ class GameScene extends Phaser.Scene {
         this.cannons = [];
         this.colorCache = {};
         this.diagnostics = new DiagnosticsManager(this);
+        this.fireSpeedLevel = 0;
     }
 
     preload() {
@@ -68,10 +69,12 @@ class GameScene extends Phaser.Scene {
         this.createBuyButton();
         this.updateBuyButtonText();
 
-        // this.createResetButton(); // Hidden for now
-
         this.createMultiplierButton(); // NEW: income multiplier button
         this.updateMultiplierButtonText();
+        this.createFireSpeedButton(); // NEW: fire speed upgrade button
+        this.updateFireSpeedButtonText();
+
+        this.createGearButton(); // Settings menu
 
         // Grid lines
         this.drawGrid();
@@ -276,7 +279,7 @@ class GameScene extends Phaser.Scene {
         if (initialDelay <= 0) initialDelay = 1;
 
         cannon.timer = this.time.addEvent({
-            delay: initialDelay,
+            delay: initialDelay / this.getFireSpeedBonus(),
             loop: true,
             callback: () => {
                 // Pick money reward
@@ -310,8 +313,8 @@ class GameScene extends Phaser.Scene {
                 });
 
                 // Reset delay to normal after first tick
-                if (cannon.timer.delay !== fireRate) {
-                    cannon.timer.delay = fireRate;
+                if (cannon.timer.delay !== fireRate / this.getFireSpeedBonus()) {
+                    cannon.timer.delay = fireRate / this.getFireSpeedBonus();
                 }
 
                 this.saveGame();
@@ -470,6 +473,14 @@ class GameScene extends Phaser.Scene {
     }
 
 
+    resetGridOccupancy() {
+        for (let r = 0; r < this.gridRows; r++) {
+            for (let c = 0; c < this.gridCols; c++) {
+                this.gridOccupied[r][c] = null;
+            }
+        }
+    }
+
     findMergeTarget(dragged) {
         const r1 = dragged.sprite.getBounds();
         return this.cannons.find(c => c !== dragged && Phaser.Geom.Intersects.RectangleToRectangle(r1, c.sprite.getBounds()));
@@ -480,7 +491,7 @@ class GameScene extends Phaser.Scene {
     }
 
     updateBuyButtonText() {
-        this.buyCannonButtonText.setText(`Buy Cannon ($${this.formatNumber(this.nextCannonCost)})`);
+        this.buyButtonText.setText(`Buy Cannon ($${this.formatNumber(this.nextCannonCost)})`);
     }
 
     formatNumber(num) {
@@ -545,10 +556,12 @@ class GameScene extends Phaser.Scene {
 
     // ---------------- BUY / RESET BUTTONS ----------------
     createBuyButton() {
-        const btn = this.configData.ui.buyButton;
-        const bg = this.add.rectangle(btn.x, btn.y, btn.width, btn.height, 0x444444)
+        const cfg = this.configData.ui.bottomButtons;
+        const x = cfg.startX + cfg.spacing * 0;
+        const y = cfg.y;
+        const bg = this.add.rectangle(x, y, cfg.width, cfg.height, 0x4444cc)
             .setInteractive({ useHandCursor: true });
-        this.buyCannonButtonText = this.add.text(btn.x, btn.y, '', { fontSize: '16px', color: '#fff' })
+        this.buyButtonText = this.add.text(x, y, '', { fontSize: '12px', color: '#fff' })
             .setOrigin(0.5);
 
         bg.on('pointerdown', () => {
@@ -578,10 +591,12 @@ class GameScene extends Phaser.Scene {
     }
 
     createResetButton() {
-        const btn = this.configData.ui.resetButton;
-        const bg = this.add.rectangle(btn.x, btn.y, btn.width, btn.height, 0x884444)
+        const cfg = this.configData.ui.bottomButtons;
+        const x = cfg.startX + cfg.spacing * 1;
+        const y = cfg.y;
+        const bg = this.add.rectangle(x, y, cfg.width, cfg.height, 0x884444)
             .setInteractive({ useHandCursor: true });
-        this.resetButtonText = this.add.text(btn.x, btn.y, 'Reset Game', { fontSize: '16px', color: '#fff' })
+        this.resetButtonText = this.add.text(x, y, 'Reset Game', { fontSize: '14px', color: '#fff' })
             .setOrigin(0.5);
 
         bg.on('pointerdown', () => {
@@ -601,21 +616,7 @@ class GameScene extends Phaser.Scene {
                 this.cannons = [];
                 this.money = 0;
                 this.nextCannonCost = this.baseCannonCost;
-
-                for (let r = 0; r < this.gridRows; r++) {
-                    for (let c = 0; c < this.gridCols; c++) {
-                        this.gridOccupied[r][c] = null;
-                    }
-                }
-
-                // Reset grid
-                if (this.gridOccupied) {
-                    for (let r = 0; r < this.gridRows; r++) {
-                        for (let c = 0; c < this.gridCols; c++) {
-                            this.gridOccupied[r][c] = null;
-                        }
-                    }
-                }
+                this.resetGridOccupancy();
 
                 // Restart scene cleanly
                 this.scene.restart();
@@ -632,6 +633,7 @@ class GameScene extends Phaser.Scene {
                 nextCannonCost: this.nextCannonCost,
                 lastSaveTime: Date.now(),
                 multiplierLevel: this.multiplierLevel,
+                fireSpeedLevel: this.fireSpeedLevel,
                 cannons: this.cannons.map(c => ({
                     level: c.level,
                     row: c.row,
@@ -659,6 +661,7 @@ class GameScene extends Phaser.Scene {
         }
 
         this.multiplierLevel = data.multiplierLevel ?? 0;
+        this.fireSpeedLevel = data.fireSpeedLevel ?? 0;
 
         const now = Date.now();
         const lastSave = data.lastSaveTime ?? now;
@@ -690,6 +693,7 @@ class GameScene extends Phaser.Scene {
         }
 
         this.updateMultiplierButtonText?.();
+        this.updateFireSpeedButtonText?.();
         return true;
     }
 
@@ -709,10 +713,12 @@ class GameScene extends Phaser.Scene {
     }
 
     createMultiplierButton() {
-        const btn = this.configData.ui.multiplierButton;
-        const bg = this.add.rectangle(btn.x, btn.y, btn.width, btn.height, 0x448844)
+        const cfg = this.configData.ui.bottomButtons;
+        const x = cfg.startX + cfg.spacing * 1;
+        const y = cfg.y;
+        const bg = this.add.rectangle(x, y, cfg.width, cfg.height, 0x448844)
             .setInteractive({ useHandCursor: true });
-        this.multiplierButtonText = this.add.text(btn.x, btn.y, '', { fontSize: '16px', color: '#fff' })
+        this.multiplierButtonText = this.add.text(x, y, '', { fontSize: '12px', color: '#fff' })
             .setOrigin(0.5);
 
         this.updateMultiplierButtonText();
@@ -746,7 +752,154 @@ class GameScene extends Phaser.Scene {
         return 1 + this.multiplierLevel * 0.1;
     }
 
+    // Returns the fire speed bonus (as multiplier for fire rate)
+    getFireSpeedBonus() {
+        return 1 + this.fireSpeedLevel * this.configData.fireSpeed.bonusPerLevel;
+    }
 
+    createFireSpeedButton() {
+        const cfg = this.configData.ui.bottomButtons;
+        const x = cfg.startX + cfg.spacing * 2;
+        const y = cfg.y;
+        const bg = this.add.rectangle(x, y, cfg.width, cfg.height, 0x884488)
+            .setInteractive({ useHandCursor: true });
+        this.fireSpeedButtonText = this.add.text(x, y, '', { fontSize: '12px', color: '#fff' })
+            .setOrigin(0.5);
+
+        this.updateFireSpeedButtonText();
+
+        bg.on('pointerdown', () => {
+            const cost = this.calculateFireSpeedCost(this.fireSpeedLevel);
+            if (this.fireSpeedLevel >= this.configData.fireSpeed.maxLevel) return;
+            if (this.money < cost) return;
+
+            this.money -= cost;
+            this.fireSpeedLevel++;
+            this.updateMoney();
+            this.updateFireSpeedButtonText();
+
+            this.saveGame();
+        });
+    }
+
+    calculateFireSpeedCost(level) {
+        const baseCost = this.configData.fireSpeed.baseCost;
+        const multiplier = this.configData.fireSpeed.costMultiplier;
+        return Math.ceil(baseCost * Math.pow(multiplier, level));
+    }
+
+    updateFireSpeedButtonText() {
+        const cost = this.calculateFireSpeedCost(this.fireSpeedLevel);
+        const maxLevel = this.configData.fireSpeed.maxLevel;
+        const bonus = (this.fireSpeedLevel * this.configData.fireSpeed.bonusPerLevel * 100).toFixed(1);
+        
+        if (this.fireSpeedLevel >= maxLevel) {
+            this.fireSpeedButtonText.setText(`Fire Speed MAX (+${bonus}%)`);
+        } else {
+            this.fireSpeedButtonText.setText(`Fire Speed Lv${this.fireSpeedLevel} ($${this.formatNumber(cost)})`);
+        }
+    }
+
+    createGearButton() {
+        const cfg = this.configData.ui.gearButton;
+        const bg = this.add.rectangle(cfg.x, cfg.y, cfg.size, cfg.size, 0x555555)
+            .setInteractive({ useHandCursor: true });
+        const text = this.add.text(cfg.x, cfg.y, '⚙', { fontSize: '24px', color: '#fff' })
+            .setOrigin(0.5);
+
+        this.settingsMenu = null;
+
+        bg.on('pointerdown', () => {
+            if (this.settingsMenu && this.settingsMenu.visible) {
+                this.closeSettingsMenu();
+            } else {
+                this.openSettingsMenu();
+            }
+        });
+    }
+
+    openSettingsMenu() {
+        if (this.settingsMenu) {
+            this.settingsMenu.setVisible(true);
+            return;
+        }
+
+        const menuX = 400;
+        const menuY = 300;
+        const menuWidth = 200;
+        const menuHeight = 150;
+        const buttonHeight = 40;
+
+        // Background
+        const bg = this.add.rectangle(menuX, menuY, menuWidth, menuHeight, 0x222222, 0.95)
+            .setOrigin(0.5);
+        
+        // Border
+        const border = this.add.graphics();
+        border.lineStyle(2, 0x888888, 1);
+        border.strokeRect(menuX - menuWidth / 2, menuY - menuHeight / 2, menuWidth, menuHeight);
+
+        // About button
+        const aboutBtn = this.add.rectangle(menuX, menuY - 50, 180, buttonHeight, 0x444444)
+            .setInteractive({ useHandCursor: true });
+        const aboutText = this.add.text(menuX, menuY - 50, 'About', { fontSize: '16px', color: '#fff' })
+            .setOrigin(0.5);
+
+        aboutBtn.on('pointerdown', () => {
+            alert('Shoot to Earn\n\nAn idle clicker game where you buy and merge cannons to earn money!\n\nMade with Phaser 3');
+        });
+
+        // Reset button
+        const resetBtn = this.add.rectangle(menuX, menuY, 180, buttonHeight, 0x884444)
+            .setInteractive({ useHandCursor: true });
+        const resetText = this.add.text(menuX, menuY, 'Reset Game', { fontSize: '16px', color: '#fff' })
+            .setOrigin(0.5);
+
+        resetBtn.on('pointerdown', () => {
+            if (confirm("Are you sure you want to reset the game?")) {
+                this.closeSettingsMenu();
+                // Clear saved game
+                localStorage.removeItem('shoot_to_earn_save');
+
+                // Destroy all cannon sprites and timers
+                if (this.cannons) {
+                    this.cannons.forEach(c => {
+                        if (c.sprite && c.sprite.active) c.sprite.destroy();
+                        if (c.levelText && c.levelText.active) c.levelText.destroy();
+                        if (c.timer) c.timer.remove();
+                    });
+                }
+                // Reset game state
+                this.cannons = [];
+                this.money = 0;
+                this.nextCannonCost = this.baseCannonCost;
+                this.multiplierLevel = 0;
+                this.fireSpeedLevel = 0;
+                this.resetGridOccupancy();
+
+                // Restart scene cleanly
+                this.scene.restart();
+            }
+        });
+
+        // Close button
+        const closeBtn = this.add.rectangle(menuX, menuY + 50, 180, buttonHeight, 0x555555)
+            .setInteractive({ useHandCursor: true });
+        const closeText = this.add.text(menuX, menuY + 50, 'Close', { fontSize: '16px', color: '#fff' })
+            .setOrigin(0.5);
+
+        closeBtn.on('pointerdown', () => {
+            this.closeSettingsMenu();
+        });
+
+        this.settingsMenu = this.add.group([bg, border, aboutBtn, aboutText, resetBtn, resetText, closeBtn, closeText]);
+    }
+
+    closeSettingsMenu() {
+        if (this.settingsMenu) {
+            this.settingsMenu.setVisible(false);
+        }
+    }
 }
 
 // ---------------- GAME ----------------
